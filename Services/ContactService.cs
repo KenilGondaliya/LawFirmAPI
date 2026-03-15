@@ -7,7 +7,6 @@ using LawFirmAPI.Data;
 using LawFirmAPI.DTOs;
 using LawFirmAPI.Models;
 using LawFirmAPI.Services.Interfaces;
-using Newtonsoft.Json;
 
 namespace LawFirmAPI.Services
 {
@@ -26,23 +25,23 @@ namespace LawFirmAPI.Services
                 .Include(c => c.ContactType)
                 .Include(c => c.ContactTags)
                     .ThenInclude(ct => ct.Tag)
-                .Where(c => c.FirmId == firmId && c.DeletedAt == null);
+                .Where(c => c.FirmId == firmId && !c.IsDeleted); // Use IsDeleted instead of DeletedAt
 
             // Apply filters
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
                 searchTerm = searchTerm.ToLower();
-                query = query.Where(c => 
+                query = query.Where(c =>
                     c.FirstName.ToLower().Contains(searchTerm) ||
                     c.LastName.ToLower().Contains(searchTerm) ||
-                    c.Email.ToLower().Contains(searchTerm) ||
-                    c.Phone.Contains(searchTerm) ||
-                    c.CompanyName.ToLower().Contains(searchTerm));
+                    (c.Email != null && c.Email.ToLower().Contains(searchTerm)) ||
+                    (c.Phone != null && c.Phone.Contains(searchTerm)) ||
+                    (c.CompanyName != null && c.CompanyName.ToLower().Contains(searchTerm)));
             }
 
-            if (!string.IsNullOrWhiteSpace(contactType))
+            if (!string.IsNullOrWhiteSpace(contactType) && contactType != "null")
             {
-                query = query.Where(c => c.ContactType.Name == contactType);
+                query = query.Where(c => c.ContactType != null && c.ContactType.Name == contactType);
             }
 
             var contacts = await query
@@ -56,7 +55,7 @@ namespace LawFirmAPI.Services
                     CompanyName = c.CompanyName,
                     Email = c.Email,
                     Phone = c.Phone,
-                    ContactType = c.ContactType.Name,
+                    ContactType = c.ContactType != null ? c.ContactType.Name : null,
                     ProfileImageUrl = c.ProfileImageUrl,
                     IsClient = c.IsClient,
                     IsImportant = c.IsImportant,
@@ -77,7 +76,7 @@ namespace LawFirmAPI.Services
                 .Include(c => c.ContactTags)
                     .ThenInclude(ct => ct.Tag)
                 .Include(c => c.CreatedByUser)
-                .FirstOrDefaultAsync(c => c.Id == id && c.FirmId == firmId && c.DeletedAt == null);
+                .FirstOrDefaultAsync(c => c.Id == id && c.FirmId == firmId && !c.IsDeleted);
 
             if (contact == null)
             {
@@ -89,25 +88,42 @@ namespace LawFirmAPI.Services
 
         public async Task<ContactDetailDto> CreateContactAsync(CreateContactDto createContactDto, long firmId, long userId)
         {
-            // Create contact
+            // Validate ContactTypeId if provided
+            if (createContactDto.ContactTypeId.HasValue)
+            {
+                var contactTypeExists = await _context.ContactTypes
+                    .AnyAsync(ct => ct.Id == createContactDto.ContactTypeId.Value);
+
+                if (!contactTypeExists)
+                {
+                    throw new Exception("Contact type not found.");
+                }
+            }
+
+            // Create contact with default empty strings for optional fields
             var contact = new Contact
             {
                 FirmId = firmId,
                 FirstName = createContactDto.FirstName,
                 LastName = createContactDto.LastName,
-                MiddleName = createContactDto.MiddleName,
-                Prefix = createContactDto.Prefix,
-                Suffix = createContactDto.Suffix,
-                Nickname = createContactDto.Nickname,
-                CompanyName = createContactDto.CompanyName,
-                Title = createContactDto.Title,
-                Email = createContactDto.Email,
-                Phone = createContactDto.Phone,
+                MiddleName = createContactDto.MiddleName ?? "",
+                Prefix = createContactDto.Prefix ?? "",
+                Suffix = createContactDto.Suffix ?? "",
+                Nickname = createContactDto.Nickname ?? "",
+                CompanyName = createContactDto.CompanyName ?? "",
+                Title = createContactDto.Title ?? "",
+                // Department = createContactDto.Department ?? "",
+                Email = createContactDto.Email ?? "",
+                Phone = createContactDto.Phone ?? "",
+                Gender = createContactDto.Gender ?? "",
+                MaritalStatus = createContactDto.MaritalStatus ?? "",
+                Nationality = createContactDto.Nationality ?? "",
+                Notes = createContactDto.Notes ?? "",
+                // ProfileImageUrl = createContactDto.ProfileImageUrl ?? "",
                 ContactTypeId = createContactDto.ContactTypeId,
                 IsClient = createContactDto.IsClient,
                 IsOpponent = createContactDto.IsOpponent,
                 IsImportant = createContactDto.IsImportant,
-                Notes = createContactDto.Notes,
                 CreatedBy = userId,
                 CreatedAt = DateTime.UtcNow
             };
@@ -116,7 +132,7 @@ namespace LawFirmAPI.Services
             await _context.SaveChangesAsync();
 
             // Add addresses
-            if (createContactDto.Addresses != null)
+            if (createContactDto.Addresses != null && createContactDto.Addresses.Any())
             {
                 foreach (var addrDto in createContactDto.Addresses)
                 {
@@ -138,7 +154,7 @@ namespace LawFirmAPI.Services
             }
 
             // Add phones
-            if (createContactDto.Phones != null)
+            if (createContactDto.Phones != null && createContactDto.Phones.Any())
             {
                 foreach (var phoneDto in createContactDto.Phones)
                 {
@@ -158,7 +174,7 @@ namespace LawFirmAPI.Services
             }
 
             // Add emails
-            if (createContactDto.Emails != null)
+            if (createContactDto.Emails != null && createContactDto.Emails.Any())
             {
                 foreach (var emailDto in createContactDto.Emails)
                 {
@@ -174,36 +190,16 @@ namespace LawFirmAPI.Services
                 }
             }
 
+            await _context.SaveChangesAsync();
+
             // Add tags
-            if (createContactDto.Tags != null)
+            if (createContactDto.Tags != null && createContactDto.Tags.Any())
             {
                 foreach (var tagName in createContactDto.Tags)
                 {
-                    var tag = await _context.Tags
-                        .FirstOrDefaultAsync(t => t.FirmId == firmId && t.Name == tagName);
-                    
-                    if (tag == null)
-                    {
-                        tag = new Tag
-                        {
-                            FirmId = firmId,
-                            Name = tagName,
-                            CreatedAt = DateTime.UtcNow
-                        };
-                        _context.Tags.Add(tag);
-                        await _context.SaveChangesAsync();
-                    }
-
-                    _context.ContactTags.Add(new ContactTag
-                    {
-                        ContactId = contact.Id,
-                        TagId = tag.Id,
-                        CreatedAt = DateTime.UtcNow
-                    });
+                    await AddTagToContactByNameAsync(contact.Id, tagName, firmId);
                 }
             }
-
-            await _context.SaveChangesAsync();
 
             // Log activity
             await LogActivityAsync(userId, firmId, "CREATE", "Contact", contact.Id, $"Created contact: {contact.FirstName} {contact.LastName}");
@@ -218,11 +214,23 @@ namespace LawFirmAPI.Services
                 .Include(c => c.Phones)
                 .Include(c => c.Emails)
                 .Include(c => c.ContactTags)
-                .FirstOrDefaultAsync(c => c.Id == updateContactDto.Id && c.FirmId == firmId && c.DeletedAt == null);
+                .FirstOrDefaultAsync(c => c.Id == updateContactDto.Id && c.FirmId == firmId && !c.IsDeleted);
 
             if (contact == null)
             {
                 throw new Exception("Contact not found.");
+            }
+
+            // Validate ContactTypeId if provided
+            if (updateContactDto.ContactTypeId.HasValue)
+            {
+                var contactTypeExists = await _context.ContactTypes
+                    .AnyAsync(ct => ct.Id == updateContactDto.ContactTypeId.Value);
+
+                if (!contactTypeExists)
+                {
+                    throw new Exception("Contact type not found.");
+                }
             }
 
             // Update basic info
@@ -246,10 +254,8 @@ namespace LawFirmAPI.Services
             // Update addresses
             if (updateContactDto.Addresses != null)
             {
-                // Remove old addresses
                 _context.ContactAddresses.RemoveRange(contact.Addresses);
 
-                // Add new addresses
                 foreach (var addrDto in updateContactDto.Addresses)
                 {
                     var address = new ContactAddress
@@ -310,40 +316,21 @@ namespace LawFirmAPI.Services
                 }
             }
 
+            await _context.SaveChangesAsync();
+
             // Update tags
             if (updateContactDto.Tags != null)
             {
                 // Remove old tags
                 _context.ContactTags.RemoveRange(contact.ContactTags);
+                await _context.SaveChangesAsync();
 
                 // Add new tags
                 foreach (var tagName in updateContactDto.Tags)
                 {
-                    var tag = await _context.Tags
-                        .FirstOrDefaultAsync(t => t.FirmId == firmId && t.Name == tagName);
-                    
-                    if (tag == null)
-                    {
-                        tag = new Tag
-                        {
-                            FirmId = firmId,
-                            Name = tagName,
-                            CreatedAt = DateTime.UtcNow
-                        };
-                        _context.Tags.Add(tag);
-                        await _context.SaveChangesAsync();
-                    }
-
-                    _context.ContactTags.Add(new ContactTag
-                    {
-                        ContactId = contact.Id,
-                        TagId = tag.Id,
-                        CreatedAt = DateTime.UtcNow
-                    });
+                    await AddTagToContactByNameAsync(contact.Id, tagName, firmId);
                 }
             }
-
-            await _context.SaveChangesAsync();
 
             // Log activity
             await LogActivityAsync(userId, firmId, "UPDATE", "Contact", contact.Id, $"Updated contact: {contact.FirstName} {contact.LastName}");
@@ -354,7 +341,7 @@ namespace LawFirmAPI.Services
         public async Task<bool> DeleteContactAsync(long id, long firmId)
         {
             var contact = await _context.Contacts
-                .FirstOrDefaultAsync(c => c.Id == id && c.FirmId == firmId && c.DeletedAt == null);
+                .FirstOrDefaultAsync(c => c.Id == id && c.FirmId == firmId && !c.IsDeleted);
 
             if (contact == null)
             {
@@ -362,6 +349,7 @@ namespace LawFirmAPI.Services
             }
 
             // Soft delete
+            contact.IsDeleted = true;
             contact.DeletedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
 
@@ -371,7 +359,7 @@ namespace LawFirmAPI.Services
         public async Task<bool> AddTagToContactAsync(long contactId, long tagId, long firmId)
         {
             var contact = await _context.Contacts
-                .FirstOrDefaultAsync(c => c.Id == contactId && c.FirmId == firmId && c.DeletedAt == null);
+                .FirstOrDefaultAsync(c => c.Id == contactId && c.FirmId == firmId && !c.IsDeleted);
 
             if (contact == null)
             {
@@ -405,6 +393,43 @@ namespace LawFirmAPI.Services
             return true;
         }
 
+        private async Task<bool> AddTagToContactByNameAsync(long contactId, string tagName, long firmId)
+        {
+            var tag = await _context.Tags
+                .FirstOrDefaultAsync(t => t.FirmId == firmId && t.Name == tagName);
+
+            if (tag == null)
+            {
+                tag = new Tag
+                {
+                    FirmId = firmId,
+                    Name = tagName,
+                    Color = "#808080",
+                    CreatedAt = DateTime.UtcNow
+                };
+                _context.Tags.Add(tag);
+                await _context.SaveChangesAsync();
+            }
+
+            var existingTag = await _context.ContactTags
+                .FirstOrDefaultAsync(ct => ct.ContactId == contactId && ct.TagId == tag.Id);
+
+            if (existingTag != null)
+            {
+                return true;
+            }
+
+            _context.ContactTags.Add(new ContactTag
+            {
+                ContactId = contactId,
+                TagId = tag.Id,
+                CreatedAt = DateTime.UtcNow
+            });
+
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
         public async Task<bool> RemoveTagFromContactAsync(long contactId, long tagId, long firmId)
         {
             var contactTag = await _context.ContactTags
@@ -423,8 +448,16 @@ namespace LawFirmAPI.Services
 
         public async Task<IEnumerable<ContactListDto>> GetContactsByTagAsync(long tagId, long firmId)
         {
+            var tag = await _context.Tags
+                .FirstOrDefaultAsync(t => t.Id == tagId && t.FirmId == firmId);
+
+            if (tag == null)
+            {
+                throw new Exception("Tag not found.");
+            }
+
             var contacts = await _context.ContactTags
-                .Where(ct => ct.TagId == tagId && ct.Contact.FirmId == firmId && ct.Contact.DeletedAt == null)
+                .Where(ct => ct.TagId == tagId && ct.Contact.FirmId == firmId && !ct.Contact.IsDeleted)
                 .Select(ct => new ContactListDto
                 {
                     Id = ct.Contact.Id,
@@ -433,7 +466,7 @@ namespace LawFirmAPI.Services
                     CompanyName = ct.Contact.CompanyName,
                     Email = ct.Contact.Email,
                     Phone = ct.Contact.Phone,
-                    ContactType = ct.Contact.ContactType.Name,
+                    ContactType = ct.Contact.ContactType != null ? ct.Contact.ContactType.Name : null,
                     ProfileImageUrl = ct.Contact.ProfileImageUrl,
                     IsClient = ct.Contact.IsClient,
                     IsImportant = ct.Contact.IsImportant,
@@ -447,7 +480,7 @@ namespace LawFirmAPI.Services
         public async Task<IEnumerable<ContactListDto>> GetClientsAsync(long firmId)
         {
             var contacts = await _context.Contacts
-                .Where(c => c.FirmId == firmId && c.IsClient && c.DeletedAt == null)
+                .Where(c => c.FirmId == firmId && c.IsClient && !c.IsDeleted)
                 .OrderBy(c => c.LastName)
                 .Select(c => new ContactListDto
                 {
@@ -457,7 +490,7 @@ namespace LawFirmAPI.Services
                     CompanyName = c.CompanyName,
                     Email = c.Email,
                     Phone = c.Phone,
-                    ContactType = c.ContactType.Name,
+                    ContactType = c.ContactType != null ? c.ContactType.Name : null,
                     ProfileImageUrl = c.ProfileImageUrl,
                     IsClient = c.IsClient,
                     IsImportant = c.IsImportant,
@@ -471,7 +504,7 @@ namespace LawFirmAPI.Services
         public async Task<IEnumerable<ContactListDto>> GetImportantContactsAsync(long firmId)
         {
             var contacts = await _context.Contacts
-                .Where(c => c.FirmId == firmId && c.IsImportant && c.DeletedAt == null)
+                .Where(c => c.FirmId == firmId && c.IsImportant && !c.IsDeleted)
                 .OrderBy(c => c.LastName)
                 .Select(c => new ContactListDto
                 {
@@ -481,7 +514,7 @@ namespace LawFirmAPI.Services
                     CompanyName = c.CompanyName,
                     Email = c.Email,
                     Phone = c.Phone,
-                    ContactType = c.ContactType.Name,
+                    ContactType = c.ContactType != null ? c.ContactType.Name : null,
                     ProfileImageUrl = c.ProfileImageUrl,
                     IsClient = c.IsClient,
                     IsImportant = c.IsImportant,
@@ -507,11 +540,11 @@ namespace LawFirmAPI.Services
                 Title = contact.Title,
                 Department = contact.Department,
                 Email = contact.Email,
-                AlternativeEmail = null,  // Removed - not in Contact model
+                AlternativeEmail = null,
                 Phone = contact.Phone,
-                AlternativePhone = null,   // Removed - not in Contact model
-                Fax = null,                 // Removed - not in Contact model
-                Website = null,              // Removed - not in Contact model
+                AlternativePhone = null,
+                Fax = null,
+                Website = null,
                 DateOfBirth = contact.DateOfBirth,
                 Gender = contact.Gender,
                 MaritalStatus = contact.MaritalStatus,
@@ -519,7 +552,7 @@ namespace LawFirmAPI.Services
                 Nationality = contact.Nationality,
                 ContactType = contact.ContactType?.Name,
                 IsClient = contact.IsClient,
-                IsOpponent = contact.IsOpponent,  // Added missing mapping
+                IsOpponent = contact.IsOpponent,
                 IsImportant = contact.IsImportant,
                 Notes = contact.Notes,
                 ProfileImageUrl = contact.ProfileImageUrl,

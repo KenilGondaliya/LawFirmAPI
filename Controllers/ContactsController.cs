@@ -1,10 +1,13 @@
 using System;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
+using System.Collections.Generic;
 using System.Security.Claims;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using LawFirmAPI.DTOs;
 using LawFirmAPI.Services.Interfaces;
+using LawFirmAPI.Data;
 
 namespace LawFirmAPI.Controllers
 {
@@ -14,23 +17,44 @@ namespace LawFirmAPI.Controllers
     public class ContactsController : ControllerBase
     {
         private readonly IContactService _contactService;
+        private readonly ApplicationDbContext _context;
 
-        public ContactsController(IContactService contactService)
+        public ContactsController(IContactService contactService, ApplicationDbContext context)
         {
             _contactService = contactService;
+            _context = context;
         }
 
         private long GetCurrentUserId()
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userIdClaim))
+            {
+                throw new Exception("User not authenticated");
+            }
             return long.Parse(userIdClaim);
         }
 
-        private long GetCurrentUserFirmId()
+        private async Task<long> GetCurrentUserFirmId()
         {
-            // In a real app, you'd get this from the user's claims or from a service
-            // For now, we'll return 1 as default
-            return 1;
+            var userId = GetCurrentUserId();
+            
+            var userFirm = await _context.UserFirms
+                .FirstOrDefaultAsync(uf => uf.UserId == userId && uf.IsPrimary);
+
+            if (userFirm == null)
+            {
+                // Try to get from claims as fallback
+                var firmIdClaim = User.FindFirst("FirmId")?.Value;
+                if (!string.IsNullOrEmpty(firmIdClaim))
+                {
+                    return long.Parse(firmIdClaim);
+                }
+                
+                throw new Exception("User does not have a primary firm. Please complete firm registration first.");
+            }
+
+            return userFirm.FirmId;
         }
 
         [HttpGet]
@@ -38,7 +62,7 @@ namespace LawFirmAPI.Controllers
         {
             try
             {
-                var firmId = GetCurrentUserFirmId();
+                var firmId = await GetCurrentUserFirmId();
                 var contacts = await _contactService.GetAllContactsAsync(firmId, search, type);
                 return Ok(contacts);
             }
@@ -53,7 +77,7 @@ namespace LawFirmAPI.Controllers
         {
             try
             {
-                var firmId = GetCurrentUserFirmId();
+                var firmId = await GetCurrentUserFirmId();
                 var contact = await _contactService.GetContactByIdAsync(id, firmId);
                 return Ok(contact);
             }
@@ -68,7 +92,7 @@ namespace LawFirmAPI.Controllers
         {
             try
             {
-                var firmId = GetCurrentUserFirmId();
+                var firmId = await GetCurrentUserFirmId();
                 var userId = GetCurrentUserId();
                 var contact = await _contactService.CreateContactAsync(createContactDto, firmId, userId);
                 return CreatedAtAction(nameof(GetContactById), new { id = contact.Id }, contact);
@@ -89,7 +113,7 @@ namespace LawFirmAPI.Controllers
                     return BadRequest(new { message = "ID mismatch" });
                 }
 
-                var firmId = GetCurrentUserFirmId();
+                var firmId = await GetCurrentUserFirmId();
                 var userId = GetCurrentUserId();
                 var contact = await _contactService.UpdateContactAsync(updateContactDto, firmId, userId);
                 return Ok(contact);
@@ -105,7 +129,7 @@ namespace LawFirmAPI.Controllers
         {
             try
             {
-                var firmId = GetCurrentUserFirmId();
+                var firmId = await GetCurrentUserFirmId();
                 await _contactService.DeleteContactAsync(id, firmId);
                 return Ok(new { message = "Contact deleted successfully" });
             }
@@ -120,7 +144,7 @@ namespace LawFirmAPI.Controllers
         {
             try
             {
-                var firmId = GetCurrentUserFirmId();
+                var firmId = await GetCurrentUserFirmId();
                 await _contactService.AddTagToContactAsync(id, tagId, firmId);
                 return Ok(new { message = "Tag added successfully" });
             }
@@ -135,7 +159,7 @@ namespace LawFirmAPI.Controllers
         {
             try
             {
-                var firmId = GetCurrentUserFirmId();
+                var firmId = await GetCurrentUserFirmId();
                 await _contactService.RemoveTagFromContactAsync(id, tagId, firmId);
                 return Ok(new { message = "Tag removed successfully" });
             }
@@ -150,7 +174,7 @@ namespace LawFirmAPI.Controllers
         {
             try
             {
-                var firmId = GetCurrentUserFirmId();
+                var firmId = await GetCurrentUserFirmId();
                 var contacts = await _contactService.GetContactsByTagAsync(tagId, firmId);
                 return Ok(contacts);
             }
@@ -165,7 +189,7 @@ namespace LawFirmAPI.Controllers
         {
             try
             {
-                var firmId = GetCurrentUserFirmId();
+                var firmId = await GetCurrentUserFirmId();
                 var contacts = await _contactService.GetClientsAsync(firmId);
                 return Ok(contacts);
             }
@@ -180,7 +204,7 @@ namespace LawFirmAPI.Controllers
         {
             try
             {
-                var firmId = GetCurrentUserFirmId();
+                var firmId = await GetCurrentUserFirmId();
                 var contacts = await _contactService.GetImportantContactsAsync(firmId);
                 return Ok(contacts);
             }

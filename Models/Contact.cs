@@ -13,51 +13,51 @@ namespace LawFirmAPI.Models
         public long? ContactTypeId { get; set; }
         
         [StringLength(20)]
-        public string Prefix { get; set; }
+        public string? Prefix { get; set; } // Made nullable
         
         [Required]
         [StringLength(100)]
         public string FirstName { get; set; }
         
         [StringLength(100)]
-        public string MiddleName { get; set; }
+        public string? MiddleName { get; set; } // Made nullable
         
         [Required]
         [StringLength(100)]
         public string LastName { get; set; }
         
         [StringLength(20)]
-        public string Suffix { get; set; }
+        public string? Suffix { get; set; } // Made nullable
         
         [StringLength(100)]
-        public string Nickname { get; set; }
+        public string? Nickname { get; set; } // Made nullable
         
         [StringLength(255)]
-        public string CompanyName { get; set; }
+        public string? CompanyName { get; set; } // Made nullable
         
         [StringLength(100)]
-        public string Title { get; set; }
+        public string? Title { get; set; } // Made nullable
         
         [StringLength(100)]
-        public string Department { get; set; }
+        public string? Department { get; set; } // Made nullable
         
         [EmailAddress]
         [StringLength(255)]
-        public string Email { get; set; }
+        public string? Email { get; set; } // Made nullable
         
         [StringLength(50)]
-        public string Phone { get; set; }
+        public string? Phone { get; set; } // Made nullable
         
         public DateTime? DateOfBirth { get; set; }
         
-        public string Gender { get; set; }
+        public string? Gender { get; set; } // Made nullable
         
-        public string MaritalStatus { get; set; }
+        public string? MaritalStatus { get; set; } // Made nullable
         
         public DateTime? Anniversary { get; set; }
         
         [StringLength(100)]
-        public string Nationality { get; set; }
+        public string? Nationality { get; set; } // Made nullable
         
         public bool IsClient { get; set; } = false;
         
@@ -65,9 +65,9 @@ namespace LawFirmAPI.Models
         
         public bool IsImportant { get; set; } = false;
         
-        public string Notes { get; set; }
+        public string? Notes { get; set; } // Made nullable
         
-        public string ProfileImageUrl { get; set; }
+        public string? ProfileImageUrl { get; set; } // Made nullable
         
         public long? CreatedBy { get; set; }
         

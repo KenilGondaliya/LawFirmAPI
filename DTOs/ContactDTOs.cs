@@ -52,54 +52,60 @@ namespace LawFirmAPI.DTOs
 
     // Create Contact DTO
     public class CreateContactDto
-    {
-        [Required]
-        [StringLength(100)]
-        public string FirstName { get; set; }
+{
+    [Required]
+    [StringLength(100)]
+    public string FirstName { get; set; }
 
-        [Required]
-        [StringLength(100)]
-        public string LastName { get; set; }
+    [Required]
+    [StringLength(100)]
+    public string LastName { get; set; }
 
-        [StringLength(100)]
-        public string MiddleName { get; set; }
+    [StringLength(100)]
+    public string? MiddleName { get; set; }
 
-        [StringLength(20)]
-        public string Prefix { get; set; }
+    [StringLength(20)]
+    public string? Prefix { get; set; }
 
-        [StringLength(20)]
-        public string Suffix { get; set; }
+    [StringLength(20)]
+    public string? Suffix { get; set; }
 
-        [StringLength(100)]
-        public string Nickname { get; set; }
+    [StringLength(100)]
+    public string? Nickname { get; set; }
 
-        [StringLength(255)]
-        public string CompanyName { get; set; }
+    [StringLength(255)]
+    public string? CompanyName { get; set; }
 
-        [StringLength(100)]
-        public string Title { get; set; }
+    [StringLength(100)]
+    public string? Title { get; set; }
 
-        [EmailAddress]
-        public string Email { get; set; }
+    [EmailAddress]
+    public string? Email { get; set; }
 
-        [Phone]
-        public string Phone { get; set; }
+    [Phone]
+    public string? Phone { get; set; }
 
-        public long? ContactTypeId { get; set; }
+    public string? Gender { get; set; }
+    
+    public string? MaritalStatus { get; set; }
+    
+    public string? Nationality { get; set; }
 
-        public bool IsClient { get; set; } = false;
-        
-        public bool IsOpponent { get; set; } = false;
-        
-        public bool IsImportant { get; set; } = false;
+    public long? ContactTypeId { get; set; }
 
-        public string Notes { get; set; }
+    public bool IsClient { get; set; } = false;
+    
+    public bool IsOpponent { get; set; } = false;
+    
+    public bool IsImportant { get; set; } = false;
 
-        public List<CreateContactAddressDto> Addresses { get; set; }
-        public List<CreateContactPhoneDto> Phones { get; set; }
-        public List<CreateContactEmailDto> Emails { get; set; }
-        public List<string> Tags { get; set; }
-    }
+    public string? Notes { get; set; }
+
+    public List<CreateContactAddressDto>? Addresses { get; set; }
+    public List<CreateContactPhoneDto>? Phones { get; set; }
+    public List<CreateContactEmailDto>? Emails { get; set; }
+    public List<string>? Tags { get; set; }
+}
 
     // Update Contact DTO
     public class UpdateContactDto : CreateContactDto
