@@ -112,7 +112,6 @@ namespace LawFirmAPI.Services
                 Nickname = createContactDto.Nickname ?? "",
                 CompanyName = createContactDto.CompanyName ?? "",
                 Title = createContactDto.Title ?? "",
-                // Department = createContactDto.Department ?? "",
                 Email = createContactDto.Email ?? "",
                 Phone = createContactDto.Phone ?? "",
                 Gender = createContactDto.Gender ?? "",
