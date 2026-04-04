@@ -5,28 +5,23 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace LawFirmAPI.Models
 {
+    [Table("Bills")]
     public class Bill : BaseEntity
     {
-        [Required]
         public long FirmId { get; set; }
         
         [Required]
         [StringLength(100)]
-        public string BillNumber { get; set; }
+        public string BillNumber { get; set; } = string.Empty;
         
-        [Required]
         public long MatterId { get; set; }
         
-        [Required]
         public long ContactId { get; set; }
         
-        [Required]
         public long StatusId { get; set; }
         
-        [Required]
         public DateTime BillDate { get; set; }
         
-        [Required]
         public DateTime DueDate { get; set; }
         
         [Column(TypeName = "decimal(15,2)")]
@@ -44,43 +39,44 @@ namespace LawFirmAPI.Models
         [Column(TypeName = "decimal(15,2)")]
         public decimal PaidAmount { get; set; } = 0;
         
+        [Column(TypeName = "decimal(15,2)")]
+        public decimal BalanceDue => TotalAmount - PaidAmount;
+        
         [StringLength(3)]
         public string Currency { get; set; } = "USD";
         
-        public string Notes { get; set; }
+        public string? Notes { get; set; }
         
-        public string Terms { get; set; }
+        public string? Terms { get; set; }
         
         public bool IsRecurring { get; set; } = false;
+        
+        public string? RecurrencePattern { get; set; }
         
         public DateTime? SentAt { get; set; }
         
         public DateTime? PaidAt { get; set; }
         
-        [Required]
         public long CreatedBy { get; set; }
-        
-        // Computed property
-        [NotMapped]
-        public decimal BalanceDue => TotalAmount - PaidAmount;
         
         // Navigation properties
         [ForeignKey("FirmId")]
-        public virtual Firm Firm { get; set; }
+        public virtual Firm Firm { get; set; } = null!;
         
         [ForeignKey("MatterId")]
-        public virtual Matter Matter { get; set; }
+        public virtual Matter Matter { get; set; } = null!;
         
         [ForeignKey("ContactId")]
-        public virtual Contact Contact { get; set; }
+        public virtual Contact Contact { get; set; } = null!;
         
         [ForeignKey("StatusId")]
-        public virtual BillStatus Status { get; set; }
+        public virtual BillStatus Status { get; set; } = null!;
         
         [ForeignKey("CreatedBy")]
-        public virtual User CreatedByUser { get; set; }
+        public virtual User CreatedByUser { get; set; } = null!;
         
-        public virtual ICollection<BillItem> BillItems { get; set; }
-        public virtual ICollection<Payment> Payments { get; set; }
+        public virtual ICollection<BillItem> BillItems { get; set; } = new List<BillItem>();
+        
+        public virtual ICollection<Payment> Payments { get; set; } = new List<Payment>();
     }
 }

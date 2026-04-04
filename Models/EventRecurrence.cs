@@ -4,33 +4,37 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace LawFirmAPI.Models
 {
-    public class EventRecurrence : BaseEntity
+    [Table("EventRecurrence")]
+    public class EventRecurrence
     {
-        [Required]
+        [Key]
+        public long Id { get; set; }
+        
         public long EventId { get; set; }
         
         [Required]
         [StringLength(20)]
-        public string RecurrencePattern { get; set; } // DAILY, WEEKLY, MONTHLY, YEARLY
+        public string RecurrencePattern { get; set; } = string.Empty;
         
         public int IntervalValue { get; set; } = 1;
         
         [StringLength(20)]
-        public string DaysOfWeek { get; set; }
+        public string? DaysOfWeek { get; set; }
         
         public int? DayOfMonth { get; set; }
         
         public int? MonthOfYear { get; set; }
         
-        [Required]
         public DateTime StartDate { get; set; }
         
         public DateTime? EndDate { get; set; }
         
         public int? Occurrences { get; set; }
         
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        
         // Navigation properties
         [ForeignKey("EventId")]
-        public virtual CalendarEvent Event { get; set; }
+        public virtual CalendarEvent Event { get; set; } = null!;
     }
 }

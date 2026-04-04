@@ -4,27 +4,33 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace LawFirmAPI.Models
 {
-    public class CommunicationRecipient : BaseEntity
+    [Table("CommunicationRecipients")]
+    public class CommunicationRecipient
     {
-        [Required]
+        [Key]
+        public long Id { get; set; }
+        
         public long CommunicationId { get; set; }
         
-        [StringLength(20)]
+        [Required]
+        [StringLength(10)]
         public string RecipientType { get; set; } = "TO";
         
         [Required]
         [StringLength(255)]
-        public string RecipientIdentifier { get; set; }
+        public string RecipientIdentifier { get; set; } = string.Empty;
         
         [StringLength(255)]
-        public string RecipientName { get; set; }
+        public string? RecipientName { get; set; }
         
         public bool IsRead { get; set; } = false;
         
         public DateTime? ReadAt { get; set; }
         
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        
         // Navigation properties
         [ForeignKey("CommunicationId")]
-        public virtual Communication Communication { get; set; }
+        public virtual Communication Communication { get; set; } = null!;
     }
 }

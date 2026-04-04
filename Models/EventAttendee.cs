@@ -4,9 +4,11 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace LawFirmAPI.Models
 {
+    [Table("EventAttendees")]
     public class EventAttendee
     {
         public long EventId { get; set; }
+        
         public long UserId { get; set; }
         
         [StringLength(20)]
@@ -15,15 +17,15 @@ namespace LawFirmAPI.Models
         [StringLength(20)]
         public string ResponseStatus { get; set; } = "PENDING";
         
-        public string ResponseMessage { get; set; }
+        public string? ResponseMessage { get; set; }
         
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         
         // Navigation properties
         [ForeignKey("EventId")]
-        public virtual CalendarEvent Event { get; set; }
+        public virtual CalendarEvent Event { get; set; } = null!;
         
         [ForeignKey("UserId")]
-        public virtual User User { get; set; }
+        public virtual User User { get; set; } = null!;
     }
 }

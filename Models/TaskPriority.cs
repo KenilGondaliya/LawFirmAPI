@@ -20,8 +20,8 @@ namespace LawFirmAPI.Models
         
         // Navigation properties
         [ForeignKey("FirmId")]
-        public virtual Firm Firm { get; set; }
+        public virtual Firm Firm { get; set; } = null!;
         
-        public virtual ICollection<Task> Tasks { get; set; }
+        public virtual ICollection<Task> Tasks { get; set; } = new List<Models.Task>();
     }
 }

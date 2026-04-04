@@ -27,9 +27,12 @@ namespace LawFirmAPI.Models
         
         public string? EmailSignature { get; set; } = ""; // Default empty string
 
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
         
         // Navigation properties
         [ForeignKey("FirmId")]
-        public virtual Firm Firm { get; set; }
+        public virtual Firm Firm { get; set; } = null!;
     }
 }

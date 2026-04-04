@@ -13,12 +13,12 @@ namespace LawFirmAPI.Models
         
         // Navigation properties
         [ForeignKey("TaskId")]
-        public virtual Task Task { get; set; }
+        public virtual Task Task { get; set; } = null!;
         
         [ForeignKey("UserId")]
-        public virtual User User { get; set; }
+        public virtual User User { get; set; } = null!;
         
         [ForeignKey("AssignedBy")]
-        public virtual User AssignedByUser { get; set; }
+        public virtual User AssignedByUser { get; set; } = null!;
     }
 }

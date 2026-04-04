@@ -1,11 +1,15 @@
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace LawFirmAPI.Models
 {
-    public class UserPreference : BaseEntity
+    [Table("UserPreferences")]
+    public class UserPreference
     {
-        [Required]
+        [Key]
+        public long Id { get; set; }
+        
         public long UserId { get; set; }
         
         [StringLength(50)]
@@ -18,10 +22,19 @@ namespace LawFirmAPI.Models
         
         public bool EmailNotifications { get; set; } = true;
         
-        public string DashboardLayout { get; set; } // JSON
+        public bool PushNotifications { get; set; } = true;
+        
+        [StringLength(20)]
+        public string CalendarView { get; set; } = "month";
+        
+        public string? DashboardLayout { get; set; }
+        
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
         
         // Navigation properties
         [ForeignKey("UserId")]
-        public virtual User User { get; set; }
+        public virtual User User { get; set; } = null!;
     }
 }

@@ -15,6 +15,10 @@ namespace LawFirmAPI.Models
 
         public DateTime? UsedAt { get; set; }
 
+         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        
+        public string? CreatedByIp { get; set; }
+
         [ForeignKey("UserId")]
         public User User { get; set; }
     }

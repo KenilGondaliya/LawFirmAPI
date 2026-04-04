@@ -25,7 +25,7 @@ namespace LawFirmAPI.Models
         [ForeignKey("FirmId")]
         public virtual Firm Firm { get; set; }
         
-        public virtual ICollection<Matter> Matters { get; set; }
-        public virtual ICollection<MatterStage> MatterStages { get; set; }
+        public virtual ICollection<Matter> Matters { get; set; } = new List<Matter>();
+        public virtual ICollection<MatterStage> MatterStages { get; set; } = new List<MatterStage>();
     }
 }

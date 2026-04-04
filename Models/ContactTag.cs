@@ -11,9 +11,9 @@ namespace LawFirmAPI.Models
         
         // Navigation properties
         [ForeignKey("ContactId")]
-        public virtual Contact Contact { get; set; }
+        public virtual Contact Contact { get; set; } = null!;
         
         [ForeignKey("TagId")]
-        public virtual Tag Tag { get; set; }
+        public virtual Tag Tag { get; set; } = null!;
     }
 }

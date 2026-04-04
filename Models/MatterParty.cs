@@ -14,17 +14,19 @@ namespace LawFirmAPI.Models
         
         [Required]
         [StringLength(20)]
-        public string PartyType { get; set; } // CLIENT, OPPONENT, WITNESS, etc.
+        public string PartyType { get; set; } = string.Empty; // CLIENT, OPPONENT, WITNESS, etc.
         
         public string RoleDescription { get; set; }
         
-        public bool IsPrimary { get; set; } = false;
+        public bool IsPrimary { get; set; } = false; 
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         
         // Navigation properties
         [ForeignKey("MatterId")]
-        public virtual Matter Matter { get; set; }
+        public virtual Matter Matter { get; set; } = null!;
         
         [ForeignKey("ContactId")]
-        public virtual Contact Contact { get; set; }
+        public virtual Contact Contact { get; set; } = null!;
     }
 }

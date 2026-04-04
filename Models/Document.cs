@@ -5,9 +5,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace LawFirmAPI.Models
 {
+    [Table("Documents")]
     public class Document : BaseEntity
     {
-        [Required]
         public long FirmId { get; set; }
         
         public long? FolderId { get; set; }
@@ -16,24 +16,24 @@ namespace LawFirmAPI.Models
         
         [Required]
         [StringLength(500)]
-        public string Title { get; set; }
+        public string Title { get; set; } = string.Empty;
         
-        public string Description { get; set; }
+        public string? Description { get; set; }
         
         [Required]
         [StringLength(500)]
-        public string FileName { get; set; }
+        public string FileName { get; set; } = string.Empty;
         
         [Required]
-        public string FilePath { get; set; }
+        public string FilePath { get; set; } = string.Empty;
         
         public long FileSize { get; set; }
         
         [StringLength(100)]
-        public string MimeType { get; set; }
+        public string? MimeType { get; set; }
         
         [StringLength(20)]
-        public string Extension { get; set; }
+        public string? Extension { get; set; }
         
         public int Version { get; set; } = 1;
         
@@ -45,32 +45,37 @@ namespace LawFirmAPI.Models
         
         public long? ContactId { get; set; }
         
-        [Required]
         public long UploadedBy { get; set; }
+        
+        public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
         
         public DateTime? LastAccessedAt { get; set; }
         
-        public string Metadata { get; set; } // JSON
+        public string? Metadata { get; set; }
         
         // Navigation properties
         [ForeignKey("FirmId")]
-        public virtual Firm Firm { get; set; }
+        public virtual Firm Firm { get; set; } = null!;
         
         [ForeignKey("FolderId")]
-        public virtual Folder Folder { get; set; }
+        public virtual Folder? Folder { get; set; }
         
         [ForeignKey("DocumentTypeId")]
-        public virtual DocumentType DocumentType { get; set; }
+        public virtual DocumentType? DocumentType { get; set; }
         
         [ForeignKey("MatterId")]
-        public virtual Matter Matter { get; set; }
+        public virtual Matter? Matter { get; set; }
         
         [ForeignKey("ContactId")]
-        public virtual Contact Contact { get; set; }
+        public virtual Contact? Contact { get; set; }
         
         [ForeignKey("UploadedBy")]
-        public virtual User UploadedByUser { get; set; }
+        public virtual User UploadedByUser { get; set; } = null!;
         
-        public virtual ICollection<DocumentVersion> Versions { get; set; }
+        public virtual ICollection<DocumentVersion> Versions { get; set; } = new List<DocumentVersion>();
+        
+        public virtual ICollection<DocumentShare> Shares { get; set; } = new List<DocumentShare>();
+        
+        public virtual ICollection<DocumentComment> Comments { get; set; } = new List<DocumentComment>();
     }
 }

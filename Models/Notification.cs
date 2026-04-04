@@ -4,22 +4,25 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace LawFirmAPI.Models
 {
-    public class Notification : BaseEntity
+    [Table("Notifications")]
+    public class Notification
     {
-        [Required]
+        [Key]
+        public long Id { get; set; }
+        
         public long UserId { get; set; }
         
         [Required]
         [StringLength(255)]
-        public string Title { get; set; }
+        public string Title { get; set; } = string.Empty;
         
-        public string Message { get; set; }
-        
-        [StringLength(50)]
-        public string NotificationType { get; set; }
+        public string? Message { get; set; }
         
         [StringLength(50)]
-        public string RelatedEntityType { get; set; }
+        public string? NotificationType { get; set; }
+        
+        [StringLength(50)]
+        public string? RelatedEntityType { get; set; }
         
         public long? RelatedEntityId { get; set; }
         
@@ -27,8 +30,10 @@ namespace LawFirmAPI.Models
         
         public DateTime? ReadAt { get; set; }
         
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        
         // Navigation properties
         [ForeignKey("UserId")]
-        public virtual User User { get; set; }
+        public virtual User User { get; set; } = null!;
     }
 }

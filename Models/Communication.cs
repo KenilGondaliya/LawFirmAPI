@@ -5,36 +5,39 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace LawFirmAPI.Models
 {
+    [Table("Communications")]
     public class Communication : BaseEntity
     {
-        [Required]
         public long ThreadId { get; set; }
         
         [StringLength(255)]
-        public string MessageId { get; set; }
+        public string? MessageId { get; set; }
         
         [StringLength(255)]
-        public string InReplyTo { get; set; }
+        public string? InReplyTo { get; set; }
         
         [Required]
         [StringLength(20)]
-        public string SenderType { get; set; } // USER, CONTACT, SYSTEM
+        public string SenderType { get; set; } = string.Empty;
         
         public long? SenderId { get; set; }
         
-        [EmailAddress]
         [StringLength(255)]
-        public string SenderEmail { get; set; }
+        public string? SenderEmail { get; set; }
         
         [StringLength(255)]
-        public string SenderName { get; set; }
+        public string? SenderName { get; set; }
+        
+        [Required]
+        [StringLength(20)]
+        public string RecipientType { get; set; } = string.Empty;
         
         [StringLength(500)]
-        public string Subject { get; set; }
+        public string? Subject { get; set; }
         
-        public string Body { get; set; }
+        public string? Body { get; set; }
         
-        public string BodyPreview { get; set; }
+        public string? BodyPreview { get; set; }
         
         public bool HasAttachments { get; set; } = false;
         
@@ -52,9 +55,13 @@ namespace LawFirmAPI.Models
         
         // Navigation properties
         [ForeignKey("ThreadId")]
-        public virtual CommunicationThread Thread { get; set; }
+        public virtual CommunicationThread Thread { get; set; } = null!;
         
-        public virtual ICollection<CommunicationRecipient> Recipients { get; set; }
-        public virtual ICollection<CommunicationAttachment> Attachments { get; set; }
+        [ForeignKey("SenderId")]
+        public virtual User? Sender { get; set; }
+        
+        public virtual ICollection<CommunicationRecipient> Recipients { get; set; } = new List<CommunicationRecipient>();
+        
+        public virtual ICollection<CommunicationAttachment> Attachments { get; set; } = new List<CommunicationAttachment>();
     }
 }

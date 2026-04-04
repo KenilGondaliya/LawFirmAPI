@@ -17,6 +17,8 @@ namespace LawFirmAPI.Models
         public string Email { get; set; }
         
         public bool IsPrimary { get; set; } = false;
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         
         // Navigation properties
         [ForeignKey("ContactId")]

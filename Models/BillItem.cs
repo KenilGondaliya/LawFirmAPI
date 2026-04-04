@@ -4,19 +4,21 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace LawFirmAPI.Models
 {
-    public class BillItem : BaseEntity
+    [Table("BillItems")]
+    public class BillItem
     {
-        [Required]
+        [Key]
+        public long Id { get; set; }
+        
         public long BillId { get; set; }
         
         [Required]
         [StringLength(500)]
-        public string Description { get; set; }
+        public string Description { get; set; } = string.Empty;
         
         [Column(TypeName = "decimal(10,2)")]
         public decimal Quantity { get; set; } = 1;
         
-        [Required]
         [Column(TypeName = "decimal(15,2)")]
         public decimal UnitPrice { get; set; }
         
@@ -26,17 +28,18 @@ namespace LawFirmAPI.Models
         [Column(TypeName = "decimal(5,2)")]
         public decimal DiscountPercentage { get; set; } = 0;
         
-        public int ItemOrder { get; set; }
-        
-        // Computed properties
-        [NotMapped]
+        [Column(TypeName = "decimal(15,2)")]
         public decimal Amount => Quantity * UnitPrice;
         
-        [NotMapped]
+        [Column(TypeName = "decimal(15,2)")]
         public decimal TotalAmount => Amount * (1 - DiscountPercentage / 100) * (1 + TaxRate / 100);
+        
+        public int? ItemOrder { get; set; }
+        
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         
         // Navigation properties
         [ForeignKey("BillId")]
-        public virtual Bill Bill { get; set; }
+        public virtual Bill Bill { get; set; } = null!;
     }
 }

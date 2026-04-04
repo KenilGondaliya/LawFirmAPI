@@ -7,25 +7,27 @@ namespace LawFirmAPI.Models
 {
     public class Matter : BaseEntity
     {
-        [Required]
         public long FirmId { get; set; }
         
         [Required]
         [StringLength(100)]
-        public string MatterNumber { get; set; }
+        public string MatterNumber { get; set; } = string.Empty;
         
-        [Required]
         public long MatterTypeId { get; set; }
         
         public long? MatterStageId { get; set; }
         
         public long? PracticeAreaId { get; set; }
         
+        public long? CourtId { get; set; }
+        
+        public long? JudicialDistrictId { get; set; }
+        
         [Required]
         [StringLength(500)]
-        public string Title { get; set; }
+        public string Title { get; set; } = string.Empty;
         
-        public string Description { get; set; }
+        public string? Description { get; set; }
         
         [StringLength(20)]
         public string Status { get; set; } = "OPEN";
@@ -33,7 +35,6 @@ namespace LawFirmAPI.Models
         [StringLength(20)]
         public string Priority { get; set; } = "MEDIUM";
         
-        [Required]
         public DateTime OpenDate { get; set; }
         
         public DateTime? PendingDate { get; set; }
@@ -51,39 +52,66 @@ namespace LawFirmAPI.Models
         [Column(TypeName = "decimal(10,2)")]
         public decimal? HourlyRate { get; set; }
         
+        [Column(TypeName = "decimal(15,2)")]
+        public decimal? FixedFee { get; set; }
+        
+        [Column(TypeName = "decimal(5,2)")]
+        public decimal? ContingencyPercentage { get; set; }
+        
         public long? OriginatingAdvocateId { get; set; }
         
         public long? ResponsibleAdvocateId { get; set; }
         
+        [StringLength(255)]
+        public string? ClientReference { get; set; }
+        
         public bool IsConfidential { get; set; } = false;
         
-        [Required]
+        public string? Metadata { get; set; }
+        
         public long CreatedBy { get; set; }
+        
+        public long? UpdatedBy { get; set; }
         
         // Navigation properties
         [ForeignKey("FirmId")]
-        public virtual Firm Firm { get; set; }
+        public virtual Firm Firm { get; set; } = null!;
         
         [ForeignKey("MatterTypeId")]
-        public virtual MatterType MatterType { get; set; }
+        public virtual MatterType MatterType { get; set; } = null!;
         
         [ForeignKey("MatterStageId")]
-        public virtual MatterStage MatterStage { get; set; }
+        public virtual MatterStage? MatterStage { get; set; }
         
         [ForeignKey("PracticeAreaId")]
-        public virtual PracticeArea PracticeArea { get; set; }
+        public virtual PracticeArea? PracticeArea { get; set; }
         
         [ForeignKey("OriginatingAdvocateId")]
-        public virtual User OriginatingAdvocate { get; set; }
+        public virtual User? OriginatingAdvocate { get; set; }
         
         [ForeignKey("ResponsibleAdvocateId")]
-        public virtual User ResponsibleAdvocate { get; set; }
+        public virtual User? ResponsibleAdvocate { get; set; }
         
         [ForeignKey("CreatedBy")]
-        public virtual User CreatedByUser { get; set; }
+        public virtual User CreatedByUser { get; set; } = null!;
         
-        public virtual ICollection<MatterParty> MatterParties { get; set; }
-        public virtual ICollection<Task> Tasks { get; set; }
-        public virtual ICollection<Document> Documents { get; set; }
+        [ForeignKey("UpdatedBy")]
+        public virtual User? UpdatedByUser { get; set; }
+        
+        public virtual ICollection<MatterParty> MatterParties { get; set; } = new List<MatterParty>();
+        
+        public virtual ICollection<Models.Task> Tasks { get; set; } = new List<Models.Task>();
+        
+        public virtual ICollection<Document> Documents { get; set; } = new List<Document>();
+        
+        public virtual ICollection<MatterNote> MatterNotes { get; set; } = new List<MatterNote>();
+        
+        public virtual ICollection<MatterTimeline> MatterTimelines { get; set; } = new List<MatterTimeline>();
+        
+        public virtual ICollection<Bill> Bills { get; set; } = new List<Bill>();
+        
+        public virtual ICollection<CalendarEvent> CalendarEvents { get; set; } = new List<CalendarEvent>();
+        
+        public virtual ICollection<CommunicationThread> CommunicationThreads { get; set; } = new List<CommunicationThread>();
     }
 }

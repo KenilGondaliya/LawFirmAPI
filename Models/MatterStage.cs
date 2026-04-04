@@ -21,8 +21,8 @@ namespace LawFirmAPI.Models
         
         // Navigation properties
         [ForeignKey("MatterTypeId")]
-        public virtual MatterType MatterType { get; set; }
+        public virtual MatterType MatterType { get; set; } = null!;
         
-        public virtual ICollection<Matter> Matters { get; set; }
+        public virtual ICollection<Matter> Matters { get; set; } = new List<Matter>();
     }
 }

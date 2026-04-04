@@ -13,13 +13,17 @@ namespace LawFirmAPI.Models
         public long UserId { get; set; }
         
         [Required]
-        public string Comment { get; set; }
+        public string Comment { get; set; } = string.Empty;
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        public DateTime? UpdatedAt { get; set; }
         
         // Navigation properties
         [ForeignKey("TaskId")]
-        public virtual Task Task { get; set; }
+        public virtual Task Task { get; set; } = null!;
         
         [ForeignKey("UserId")]
-        public virtual User User { get; set; }
+        public virtual User User { get; set; } = null!; 
     }
 }

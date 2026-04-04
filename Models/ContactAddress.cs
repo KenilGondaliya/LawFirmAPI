@@ -12,7 +12,7 @@ namespace LawFirmAPI.Models
         public string AddressType { get; set; } = "HOME";
         
         [Required]
-        public string AddressLine1 { get; set; }
+        public string AddressLine1 { get; set; } = string.Empty;
         
         public string AddressLine2 { get; set; }
         
@@ -30,8 +30,12 @@ namespace LawFirmAPI.Models
         
         public bool IsPrimary { get; set; } = false;
         
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        
+        public DateTime? UpdatedAt { get; set; }
+
         // Navigation properties
         [ForeignKey("ContactId")]
-        public virtual Contact Contact { get; set; }
+        public virtual Contact Contact { get; set; } = null!;
     }
 }

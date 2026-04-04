@@ -13,7 +13,7 @@ namespace LawFirmAPI.Models
         
         [Required]
         [StringLength(50)]
-        public string PhoneNumber { get; set; }
+        public string PhoneNumber { get; set; } = string.Empty;
         
         [StringLength(5)]
         public string CountryCode { get; set; }
@@ -25,8 +25,10 @@ namespace LawFirmAPI.Models
         
         public bool IsWhatsApp { get; set; } = false;
         
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
         // Navigation properties
         [ForeignKey("ContactId")]
-        public virtual Contact Contact { get; set; }
+        public virtual Contact Contact { get; set; } = null!;
     }
 }

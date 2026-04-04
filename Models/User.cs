@@ -63,11 +63,34 @@ namespace LawFirmAPI.Models
         [ForeignKey("CreatedBy")]
         public virtual User? CreatedByUser { get; set; }
         
-        public virtual ICollection<UserRole>? UserRoles { get; set; }
-        public virtual ICollection<RefreshToken>? RefreshTokens { get; set; }
-        public virtual ICollection<Notification>? Notifications { get; set; }
+        public virtual ICollection<UserRole> UserRoles { get; set; } = new List<UserRole>();
         
-        // Add this navigation property for UserFirms
-        public virtual ICollection<UserFirm>? UserFirms { get; set; }
+        public virtual ICollection<UserFirm> UserFirms { get; set; } = new List<UserFirm>();
+        
+        public virtual ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
+        
+        public virtual ICollection<Task> CreatedTasks { get; set; } = new List<Task>();
+        
+        public virtual ICollection<Task> CompletedTasks { get; set; } = new List<Task>();
+        
+        public virtual ICollection<TaskAssignee> TaskAssignees { get; set; } = new List<TaskAssignee>();
+        
+        public virtual ICollection<Matter> OriginatingAdvocateMatters { get; set; } = new List<Matter>();
+        
+        public virtual ICollection<Matter> ResponsibleAdvocateMatters { get; set; } = new List<Matter>();
+        
+        public virtual ICollection<CalendarEvent> CreatedEvents { get; set; } = new List<CalendarEvent>();
+        
+        public virtual ICollection<EventAttendee> EventAttendees { get; set; } = new List<EventAttendee>();
+        
+        public virtual ICollection<Document> UploadedDocuments { get; set; } = new List<Document>();
+        
+        public virtual ICollection<Bill> CreatedBills { get; set; } = new List<Bill>();
+        
+        public virtual ICollection<Payment> ReceivedPayments { get; set; } = new List<Payment>();
+        
+        public virtual ICollection<Communication> Communications { get; set; } = new List<Communication>();
+        
+        public virtual ICollection<Notification> Notifications { get; set; } = new List<Notification>();
     }
 }

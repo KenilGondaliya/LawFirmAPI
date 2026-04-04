@@ -5,9 +5,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace LawFirmAPI.Models
 {
+    [Table("CommunicationThreads")]
     public class CommunicationThread : BaseEntity
     {
-        [Required]
         public long FirmId { get; set; }
         
         public long? MatterId { get; set; }
@@ -15,7 +15,7 @@ namespace LawFirmAPI.Models
         public long? ContactId { get; set; }
         
         [StringLength(500)]
-        public string Subject { get; set; }
+        public string? Subject { get; set; }
         
         [StringLength(20)]
         public string ThreadType { get; set; } = "EMAIL";
@@ -25,22 +25,21 @@ namespace LawFirmAPI.Models
         
         public DateTime? LastMessageAt { get; set; }
         
-        [Required]
         public long CreatedBy { get; set; }
         
         // Navigation properties
         [ForeignKey("FirmId")]
-        public virtual Firm Firm { get; set; }
+        public virtual Firm Firm { get; set; } = null!;
         
         [ForeignKey("MatterId")]
-        public virtual Matter Matter { get; set; }
+        public virtual Matter? Matter { get; set; }
         
         [ForeignKey("ContactId")]
-        public virtual Contact Contact { get; set; }
+        public virtual Contact? Contact { get; set; }
         
         [ForeignKey("CreatedBy")]
-        public virtual User CreatedByUser { get; set; }
+        public virtual User CreatedByUser { get; set; } = null!;
         
-        public virtual ICollection<Communication> Communications { get; set; }
+        public virtual ICollection<Communication> Communications { get; set; } = new List<Communication>();
     }
 }

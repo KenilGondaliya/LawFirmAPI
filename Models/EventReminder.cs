@@ -4,14 +4,17 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace LawFirmAPI.Models
 {
-    public class EventReminder : BaseEntity
+    [Table("EventReminders")]
+    public class EventReminder
     {
-        [Required]
+        [Key]
+        public long Id { get; set; }
+        
         public long EventId { get; set; }
         
-        [Required]
         public DateTime ReminderTime { get; set; }
         
+        [Required]
         [StringLength(20)]
         public string ReminderType { get; set; } = "BOTH";
         
@@ -19,8 +22,10 @@ namespace LawFirmAPI.Models
         
         public DateTime? SentAt { get; set; }
         
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        
         // Navigation properties
         [ForeignKey("EventId")]
-        public virtual CalendarEvent Event { get; set; }
+        public virtual CalendarEvent Event { get; set; } = null!;
     }
 }
