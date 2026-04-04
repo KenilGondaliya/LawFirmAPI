@@ -1,15 +1,15 @@
 using System;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using LawFirmAPI.DTOs;
 using LawFirmAPI.Services.Interfaces;
 
 namespace LawFirmAPI.Controllers
 {
     [ApiController]
-    [Route("api/v1/[controller]")]
+    [Route("api/v1/auth")]
     public class AuthController : ControllerBase
     {
         private readonly IAuthService _authService;
@@ -170,34 +170,6 @@ namespace LawFirmAPI.Controllers
             }
         }
 
-        [HttpPost("otp/send")]
-        public async Task<IActionResult> SendOtp([FromBody] OtpRequestDto otpRequestDto)
-        {
-            try
-            {
-                await _authService.SendOtpAsync(otpRequestDto.Email);
-                return Ok(new { message = "OTP sent successfully" });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { message = ex.Message });
-            }
-        }
-
-        [HttpPost("otp/verify")]
-        public async Task<IActionResult> VerifyOtp([FromBody] OtpDto otpDto)
-        {
-            try
-            {
-                await _authService.VerifyOtpAsync(otpDto);
-                return Ok(new { message = "OTP verified successfully" });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { message = ex.Message });
-            }
-        }
-
         [HttpPost("complete-profile")]
         [Authorize]
         public async Task<IActionResult> CompleteProfile([FromBody] CompleteProfileDto profileDto)
@@ -223,6 +195,34 @@ namespace LawFirmAPI.Controllers
                 var userId = long.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
                 var result = await _authService.AddFirmDetailsAsync(userId, firmDto);
                 return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [HttpPost("otp/send")]
+        public async Task<IActionResult> SendOtp([FromBody] OtpRequestDto otpRequestDto)
+        {
+            try
+            {
+                await _authService.SendOtpAsync(otpRequestDto.Email);
+                return Ok(new { message = "OTP sent successfully" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [HttpPost("otp/verify")]
+        public async Task<IActionResult> VerifyOtp([FromBody] OtpDto otpDto)
+        {
+            try
+            {
+                await _authService.VerifyOtpAsync(otpDto);
+                return Ok(new { message = "OTP verified successfully" });
             }
             catch (Exception ex)
             {

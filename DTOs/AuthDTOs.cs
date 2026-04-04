@@ -11,6 +11,11 @@ namespace LawFirmAPI.DTOs
         public string Email { get; set; } = string.Empty;
 
         [Required]
+        public string FullName { get; set; } = string.Empty;
+
+        public string? PhoneNumber { get; set; }
+
+        [Required]
         [StringLength(100, MinimumLength = 6)]
         public string Password { get; set; } = string.Empty;
 
@@ -87,6 +92,16 @@ namespace LawFirmAPI.DTOs
         public int RegistrationStep { get; set; }
         public long? FirmId { get; set; }
         public string? FirmName { get; set; }
+
+        public string? FirmEmail { get; set; }
+        public string? FirmPhone { get; set; }
+        public string? FirmAddress { get; set; }
+        public string? FirmCity { get; set; }
+        public string? FirmState { get; set; }
+        public string? FirmCountry { get; set; }
+        public string? FirmPostalCode { get; set; }
+        public string? FirmLogoUrl { get; set; }
+        public string? FirmWebsite { get; set; }
     }
 
     public class ChangePasswordDto

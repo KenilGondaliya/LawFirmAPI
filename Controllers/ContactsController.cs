@@ -1,18 +1,17 @@
 using System;
-using System.Collections.Generic;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using LawFirmAPI.Data;
 using LawFirmAPI.DTOs;
 using LawFirmAPI.Services.Interfaces;
-using LawFirmAPI.Data;
 
 namespace LawFirmAPI.Controllers
 {
     [ApiController]
-    [Route("api/v1/[controller]")]
+    [Route("api/v1/contacts")]
     [Authorize]
     public class ContactsController : ControllerBase
     {
@@ -29,29 +28,22 @@ namespace LawFirmAPI.Controllers
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (string.IsNullOrEmpty(userIdClaim))
-            {
                 throw new Exception("User not authenticated");
-            }
             return long.Parse(userIdClaim);
         }
 
         private async Task<long> GetCurrentUserFirmId()
         {
             var userId = GetCurrentUserId();
-            
             var userFirm = await _context.UserFirms
                 .FirstOrDefaultAsync(uf => uf.UserId == userId && uf.IsPrimary);
 
             if (userFirm == null)
             {
-                // Try to get from claims as fallback
                 var firmIdClaim = User.FindFirst("FirmId")?.Value;
                 if (!string.IsNullOrEmpty(firmIdClaim))
-                {
                     return long.Parse(firmIdClaim);
-                }
-                
-                throw new Exception("User does not have a primary firm. Please complete firm registration first.");
+                throw new Exception("User does not have a primary firm.");
             }
 
             return userFirm.FirmId;
@@ -109,9 +101,7 @@ namespace LawFirmAPI.Controllers
             try
             {
                 if (id != updateContactDto.Id)
-                {
                     return BadRequest(new { message = "ID mismatch" });
-                }
 
                 var firmId = await GetCurrentUserFirmId();
                 var userId = GetCurrentUserId();

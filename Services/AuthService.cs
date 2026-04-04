@@ -32,7 +32,7 @@ namespace LawFirmAPI.Services
             _configuration = configuration;
             _emailService = emailService;
         }
-    
+
         public async Task<TokenResponseDto> RegisterAsync(RegisterDto registerDto, string ipAddress)
         {
             // Check if user already exists
