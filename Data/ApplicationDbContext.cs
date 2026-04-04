@@ -17,7 +17,6 @@ namespace LawFirmAPI.Data
         public DbSet<Permission> Permissions { get; set; }
         public DbSet<RolePermission> RolePermissions { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
-
         public DbSet<EmailVerification> EmailVerifications { get; set; }
         public DbSet<PasswordReset> PasswordResets { get; set; }
         public DbSet<OtpCode> OtpCodes { get; set; }
@@ -35,6 +34,7 @@ namespace LawFirmAPI.Data
         public DbSet<ContactAddress> ContactAddresses { get; set; }
         public DbSet<ContactPhone> ContactPhones { get; set; }
         public DbSet<ContactEmail> ContactEmails { get; set; }
+        public DbSet<ContactRelationship> ContactRelationships { get; set; }
         public DbSet<Tag> Tags { get; set; }
         public DbSet<ContactTag> ContactTags { get; set; }
 
@@ -44,19 +44,25 @@ namespace LawFirmAPI.Data
         public DbSet<MatterStage> MatterStages { get; set; }
         public DbSet<PracticeArea> PracticeAreas { get; set; }
         public DbSet<MatterParty> MatterParties { get; set; }
+        public DbSet<MatterNote> MatterNotes { get; set; }
+        public DbSet<MatterTimeline> MatterTimelines { get; set; }
 
         // Tasks
         public DbSet<Models.Task> Tasks { get; set; }
-        public DbSet<LawFirmAPI.Models.TaskStatus> TaskStatuses { get; set; }
+        public DbSet<Models.TaskStatus> TaskStatuses { get; set; }
         public DbSet<TaskPriority> TaskPriorities { get; set; }
         public DbSet<TaskAssignee> TaskAssignees { get; set; }
         public DbSet<TaskComment> TaskComments { get; set; }
+        public DbSet<TaskAttachment> TaskAttachments { get; set; }
+        public DbSet<TaskReminder> TaskReminders { get; set; }
 
         // Documents
         public DbSet<Document> Documents { get; set; }
         public DbSet<Folder> Folders { get; set; }
         public DbSet<DocumentType> DocumentTypes { get; set; }
         public DbSet<DocumentVersion> DocumentVersions { get; set; }
+        public DbSet<DocumentShare> DocumentShares { get; set; }
+        public DbSet<DocumentComment> DocumentComments { get; set; }
 
         // Calendar
         public DbSet<CalendarEvent> CalendarEvents { get; set; }
@@ -103,7 +109,7 @@ namespace LawFirmAPI.Data
             modelBuilder.Entity<EventAttendee>()
                 .HasKey(ea => new { ea.EventId, ea.UserId });
 
-            // Configure indexes
+            // Configure indexes for performance
             modelBuilder.Entity<User>()
                 .HasIndex(u => u.Email)
                 .IsUnique();
@@ -115,9 +121,6 @@ namespace LawFirmAPI.Data
             modelBuilder.Entity<RefreshToken>()
                 .HasIndex(rt => rt.Token)
                 .IsUnique();
-
-            modelBuilder.Entity<Firm>()
-                .HasIndex(f => f.Name);
 
             modelBuilder.Entity<Contact>()
                 .HasIndex(c => c.Email);
@@ -142,7 +145,13 @@ namespace LawFirmAPI.Data
             modelBuilder.Entity<CalendarEvent>()
                 .HasIndex(ce => new { ce.StartDateTime, ce.EndDateTime });
 
-            // Configure cascade delete behaviors
+            modelBuilder.Entity<RecentActivity>()
+                .HasIndex(ra => new { ra.FirmId, ra.CreatedAt });
+
+            modelBuilder.Entity<Notification>()
+                .HasIndex(n => new { n.UserId, n.IsRead });
+
+            // Configure relationships with cascade delete behaviors
             modelBuilder.Entity<User>()
                 .HasMany(u => u.UserRoles)
                 .WithOne(ur => ur.User)
@@ -161,6 +170,11 @@ namespace LawFirmAPI.Data
             modelBuilder.Entity<Contact>()
                 .HasMany(c => c.Phones)
                 .WithOne(p => p.Contact)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Contact>()
+                .HasMany(c => c.Emails)
+                .WithOne(e => e.Contact)
                 .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<Matter>()

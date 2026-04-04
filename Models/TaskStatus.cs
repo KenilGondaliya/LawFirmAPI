@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace LawFirmAPI.Models
 {
+    [Table("TaskStatuses")]
     public class TaskStatus : BaseEntity
     {
         public long FirmId { get; set; }
@@ -22,6 +23,5 @@ namespace LawFirmAPI.Models
         public virtual Firm Firm { get; set; } = null!;
         
         public virtual ICollection<Models.Task> Tasks { get; set; } = new List<Models.Task>();
-
     }
 }

@@ -4,45 +4,35 @@ using System.ComponentModel.DataAnnotations;
 
 namespace LawFirmAPI.DTOs
 {
-    // Bill List DTO
     public class BillListDto
     {
         public long Id { get; set; }
-        public string BillNumber { get; set; }
+        public string BillNumber { get; set; } = string.Empty;
+        public string ClientName { get; set; } = string.Empty;
+        public string MatterTitle { get; set; } = string.Empty;
         public DateTime BillDate { get; set; }
         public DateTime DueDate { get; set; }
         public decimal TotalAmount { get; set; }
         public decimal PaidAmount { get; set; }
         public decimal BalanceDue { get; set; }
-        public string Status { get; set; }
-        public string StatusColor { get; set; }
-        public string MatterName { get; set; }
-        public long MatterId { get; set; }
-        public string ClientName { get; set; }
-        public long ClientId { get; set; }
-        public string Currency { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public bool IsOverdue { get; set; }
     }
 
-    // Bill Detail DTO
     public class BillDetailDto : BillListDto
     {
-        public string Notes { get; set; }
-        public string Terms { get; set; }
+        public long MatterId { get; set; }
+        public long ContactId { get; set; }
+        public string? Notes { get; set; }
+        public string? Terms { get; set; }
         public decimal Subtotal { get; set; }
         public decimal TaxAmount { get; set; }
         public decimal DiscountAmount { get; set; }
-        public long StatusId { get; set; }
-        public bool IsRecurring { get; set; }
-        public DateTime? SentAt { get; set; }
-        public DateTime? PaidAt { get; set; }
-        public long CreatedBy { get; set; }
-        public string CreatedByName { get; set; }
-        public DateTime CreatedAt { get; set; }
-        public List<BillItemDto> Items { get; set; }
-        public List<PaymentDto> Payments { get; set; }
+        public string Currency { get; set; } = "USD";
+        public List<BillItemDto> Items { get; set; } = new();
+        public List<PaymentDto> Payments { get; set; } = new();
     }
 
-    // Create Bill DTO
     public class CreateBillDto
     {
         [Required]
@@ -52,38 +42,44 @@ namespace LawFirmAPI.DTOs
         public long ContactId { get; set; }
 
         [Required]
-        public DateTime BillDate { get; set; } = DateTime.Today;
+        public DateTime BillDate { get; set; }
 
         [Required]
         public DateTime DueDate { get; set; }
 
-        public string Notes { get; set; }
-        public string Terms { get; set; }
-
-        [Required]
-        public List<CreateBillItemDto> Items { get; set; }
+        public string? Notes { get; set; }
+        public string? Terms { get; set; }
+        public string Currency { get; set; } = "USD";
+        public List<CreateBillItemDto> Items { get; set; } = new();
     }
 
-    // Bill Item DTO
+    public class UpdateBillDto
+    {
+        public long Id { get; set; }
+        public DateTime? DueDate { get; set; }
+        public string? Notes { get; set; }
+        public string? Terms { get; set; }
+        public long? StatusId { get; set; }
+    }
+
     public class BillItemDto
     {
         public long Id { get; set; }
-        public string Description { get; set; }
+        public string Description { get; set; } = string.Empty;
         public decimal Quantity { get; set; }
         public decimal UnitPrice { get; set; }
+        public decimal Amount { get; set; }
         public decimal TaxRate { get; set; }
         public decimal DiscountPercentage { get; set; }
-        public decimal Amount { get; set; }
         public decimal TotalAmount { get; set; }
-        public int ItemOrder { get; set; }
     }
 
     public class CreateBillItemDto
     {
         [Required]
-        [StringLength(500)]
-        public string Description { get; set; }
+        public string Description { get; set; } = string.Empty;
 
+        [Required]
         public decimal Quantity { get; set; } = 1;
 
         [Required]
@@ -93,42 +89,61 @@ namespace LawFirmAPI.DTOs
         public decimal DiscountPercentage { get; set; } = 0;
     }
 
-    // Payment DTO
     public class PaymentDto
     {
         public long Id { get; set; }
-        public string PaymentNumber { get; set; }
+        public string PaymentNumber { get; set; } = string.Empty;
         public DateTime PaymentDate { get; set; }
         public decimal Amount { get; set; }
-        public string PaymentMethod { get; set; }
-        public string ReferenceNumber { get; set; }
-        public string Notes { get; set; }
-        public string ReceivedByName { get; set; }
-        public DateTime CreatedAt { get; set; }
+        public string PaymentMethod { get; set; } = string.Empty;
+        public string? ReferenceNumber { get; set; }
+        public string? Notes { get; set; }
+        public string? ReceivedByName { get; set; }
     }
 
     public class CreatePaymentDto
     {
         [Required]
-        public long BillId { get; set; }
-
-        [Required]
-        public DateTime PaymentDate { get; set; } = DateTime.Today;
+        public DateTime PaymentDate { get; set; }
 
         [Required]
         public decimal Amount { get; set; }
 
         [Required]
-        public string PaymentMethod { get; set; }
+        public string PaymentMethod { get; set; } = string.Empty;
 
-        public string ReferenceNumber { get; set; }
-        public string Notes { get; set; }
+        public string? ReferenceNumber { get; set; }
+        public string? Notes { get; set; }
     }
 
-    // Update Bill Status DTO
-    public class UpdateBillStatusDto
+    public class BillingDashboardDto
     {
-        [Required]
-        public long StatusId { get; set; }
+        public decimal TotalRevenue { get; set; }
+        public decimal TotalOutstanding { get; set; }
+        public decimal TotalOverdue { get; set; }
+        public int TotalBills { get; set; }
+        public int PaidBills { get; set; }
+        public int UnpaidBills { get; set; }
+        public int OverdueBills { get; set; }
+        public List<MonthlyRevenueDto> MonthlyRevenue { get; set; } = new();
+    }
+
+    public class MonthlyRevenueDto
+    {
+        public string Month { get; set; } = string.Empty;
+        public decimal Revenue { get; set; }
+    }
+
+    public class RevenueReportDto
+    {
+        public string Period { get; set; } = string.Empty;
+        public decimal TotalRevenue { get; set; }
+        public List<RevenueBreakdownDto> Breakdown { get; set; } = new();
+    }
+
+    public class RevenueBreakdownDto
+    {
+        public string Category { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
     }
 }
